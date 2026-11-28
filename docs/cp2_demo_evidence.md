@@ -26,20 +26,21 @@ pytest backend/tests/test_cp2_worked_example.py -v
   7. **Persistence Across Restart:** Saved routes and `route_legs` remain intact when reopening the SQLite database file.
 
 ## 3. Live Demo Guide Using a Temporary Database
-Follow these steps to load the worked example into an isolated temporary SQLite database (`cp2_demo_temp.db`) so the main developer database (`backend/routewise.db`) remains untouched.
+Follow these steps to load the worked example into an isolated temporary SQLite database (`cp2_demo_temp.db`) so the main developer database (`data/routewise.db`) remains untouched.
 
 ### Step 1: Start the Flask Server on a Temporary Database
-In **Terminal 1** (with `.venv` activated), run:
+Stop any existing Flask server on port 5000 first. From the repository root, start with a fresh `cp2_demo_temp.db` (see cleanup below if you ran the demo before). In **Terminal 1** (with `.venv` activated), run:
 
 ```powershell
 python -c "from backend.app import create_app; create_app({'DB_PATH': 'cp2_demo_temp.db'}).run(host='127.0.0.1', port=5000)"
 ```
 
 ### Step 2: Load the Worked Example & Verify Both the 10 km Route and 12 km Detour
-In **Terminal 2**, run the following PowerShell script to populate `D, A, B, C, E`, compute the `10.0 km` shortest path, close road `A-C`, and compute the `12.0 km` detour:
+Confirm Terminal 1 says it is running on port 5000 without an address-in-use error. In **Terminal 2**, run the following PowerShell script to populate `D, A, B, C, E`, compute the `10.0 km` shortest path, close road `A-C`, and compute the `12.0 km` detour:
 
 ```powershell
-$base = "[http://127.0.0.1:5000/api](http://127.0.0.1:5000/api)"
+$ErrorActionPreference = "Stop"
+$base = "http://127.0.0.1:5000/api"
 
 # 1. Load Locations (D, A, B, C, E)
 $D = (Invoke-RestMethod -Method Post "$base/locations" -ContentType "application/json" -Body '{"code":"D","name":"Depot D","kind":"DEPOT","x":100,"y":500}').location
